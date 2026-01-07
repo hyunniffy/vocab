@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>研所英文單字彙整 - 粉嫩主題</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .backface-hidden { backface-visibility: hidden; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* 隱藏捲軸但保持功能 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 自定義粉色漸層背景 */
+        body {
+            background-color: #fff5f7;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans min-h-screen p-4 md:p-8">
+
+    <div id="app" class="max-w-3xl mx-auto space-y-6">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-md border border-pink-100">
+            <div>
+                <h1 class="text-2xl font-bold text-pink-500 flex items-center gap-2">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    研所英文單字庫
+                </h1>
+                <p id="total-count" class="text-pink-300 text-sm mt-1">載入中...</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleViewMode()" class="px-4 py-2 bg-pink-50 text-pink-600 rounded-full font-medium hover:bg-pink-100 transition-all text-sm border border-pink-200">
+                    切換至 <span id="view-mode-text">列表</span> 模式
+                </button>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="relative">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-pink-300 w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+                type="text"
+                id="search-input"
+                placeholder="搜尋溫暖的單字..."
+                oninput="handleSearch(this.value)"
+                class="w-full pl-12 pr-4 py-3 bg-white border border-pink-100 rounded-2xl shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-300 transition-all placeholder-pink-200"
+            />
+        </div>
+
+        <!-- Main Content Area -->
+        <div id="content-area">
+            <!-- 動態注入內容 -->
+        </div>
+    </div>
+
+    <script>
+        // 單字資料庫
+        const wordData = [
+            { word: "absorb", pos: "v", detail: "吸收" },
+            { word: "abuse", pos: "n", detail: "虐待" },
+            { word: "accede", pos: "v", detail: "同意" },
+            { word: "accelerate", pos: "v", detail: "加速" },
+            { word: "accentuate", pos: "v", detail: "加重" },
+            { word: "access", pos: "n", detail: "使用權" },
+            { word: "accessible", pos: "a", detail: "易接近的" },
+            { word: "accident", pos: "n", detail: "意外" },
+            { word: "accommodate", pos: "v", detail: "適應、容納" },
+            { word: "accomplish", pos: "v", detail: "完成" },
+            { word: "account", pos: "n", detail: "原因" },
+            { word: "accredit", pos: "v", detail: "任命" },
+            { word: "accumulate", pos: "v", detail: "堆積" },
+            { word: "actualize", pos: "v", detail: "實現" },
+            { word: "accustomed", pos: "a", detail: "習慣的" },
+            { word: "acumen", pos: "n", detail: "聰明才智" },
+            { word: "acquire", pos: "v", detail: "獲得" },
+            { word: "ad hoc", pos: "a", detail: "特別的" },
+            { word: "acquisition", pos: "n", detail: "添加物" },
+            { word: "adapt", pos: "v", detail: "適應" },
+            { word: "addict", pos: "v", detail: "上癮" },
+            { word: "addicted", pos: "a", detail: "上癮的" },
+            { word: "addictive", pos: "a", detail: "會使人上癮的" },
+            { word: "adequate", pos: "a", detail: "適當的" },
+            { word: "adjacent", pos: "a", detail: "毗連的" },
+            { word: "administration", pos: "n", detail: "行政的" },
+            { word: "admit", pos: "v", detail: "允許進入" },
+            { word: "adolescence", pos: "n", detail: "青春期" },
+            { word: "adopt", pos: "v", detail: "領養" },
+            { word: "adversary", pos: "n", detail: "對手" },
+            { word: "adverse", pos: "a", detail: "不利的" },
+            { word: "advise", pos: "v", detail: "建議" },
+            { word: "advocate", pos: "v", detail: "主張" },
+            { word: "affability", pos: "n", detail: "友善" },
+            { word: "affair", pos: "n", detail: "事務" },
+            { word: "affect", pos: "v", detail: "影響" },
+            { word: "affluent", pos: "a", detail: "富裕的" },
+            { word: "afford", pos: "v", detail: "負擔起" },
+            { word: "aggravate", pos: "v", detail: "惡化" },
+            { word: "aggressive", pos: "a", detail: "攻擊性的" },
+            { word: "agrarian", pos: "a", detail: "農業的" },
+            { word: "aim", pos: "n", detail: "目標" },
+            { word: "ajar", pos: "a", detail: "半開的" },
+            { word: "akin", pos: "a", detail: "類似的" },
+            { word: "alert", pos: "a", detail: "留心的" },
+            { word: "alleviate", pos: "v", detail: "減輕" },
+            { word: "allocate", pos: "v", detail: "分配" },
+            { word: "alternative", pos: "n", detail: "另一個選擇" },
+            { word: "ambiguous", pos: "a", detail: "含糊的" },
+            { word: "ambush", pos: "n", detail: "埋伏" },
+            { word: "amend", pos: "v", detail: "修正" },
+            { word: "anarchy", pos: "n", detail: "無政府狀態" },
+            { word: "annual", pos: "a", detail: "一年一次的" },
+            { word: "anthology", pos: "n", detail: "詩文集" },
+            { word: "anticipate", pos: "v", detail: "預期" },
+            { word: "antipathy", pos: "n", detail: "反感" },
+            { word: "aphorism", pos: "n", detail: "格言" },
+            { word: "appeal", pos: "v", detail: "吸引" },
+            { word: "applaud", pos: "v", detail: "鼓掌" },
+            { word: "appliance", pos: "n", detail: "用具、家電" },
+            { word: "aptitude", pos: "n", detail: "性向、才能" },
+            { word: "arson", pos: "n", detail: "縱火" },
+            { word: "ardent", pos: "a", detail: "熱心的" },
+            { word: "articulate", pos: "a", detail: "言語清楚的" },
+            { word: "arduous", pos: "a", detail: "困難的" },
+            { word: "ascend", pos: "v", detail: "登上" },
+            { word: "arouse", pos: "v", detail: "喚起" },
+            { word: "aspect", pos: "n", detail: "觀點" },
+            { word: "aspiration", pos: "n", detail: "渴望" },
+            { word: "assert", pos: "v", detail: "聲明" },
+            { word: "assertive", pos: "a", detail: "獨斷的" },
+            { word: "assess", pos: "v", detail: "評估" },
+            { word: "assimilation", pos: "n", detail: "同化" },
+            { word: "assort", pos: "v", detail: "分類" },
+            { word: "assortment", pos: "n", detail: "各種各樣" },
+            { word: "astonish", pos: "v", detail: "使驚訝" },
+            { word: "asylum", pos: "n", detail: "庇護" },
+            { word: "attach", pos: "v", detail: "認為有" },
+            { word: "attain", pos: "v", detail: "達到、獲得" },
+            { word: "attend", pos: "v", detail: "參加" },
+            { word: "attention", pos: "n", detail: "注意力" },
+            { word: "attract", pos: "v", detail: "吸引" },
+            { word: "attribute", pos: "v/n", detail: "歸因於、屬性" },
+            { word: "authentic", pos: "a", detail: "真實的" },
+            { word: "automat", pos: "n", detail: "使用自動販賣機食物的餐館" },
+            { word: "autonomously", pos: "adv", detail: "自主地" },
+            { word: "available", pos: "a", detail: "可獲得的" },
+            { word: "avenue", pos: "n", detail: "途徑" },
+            { word: "bacteria", pos: "n", detail: "細菌" },
+            { word: "ban", pos: "v", detail: "禁止" },
+            { word: "bankruptcy", pos: "n", detail: "破產" },
+            { word: "barricade", pos: "n", detail: "路障" },
+            { word: "barrier", pos: "n", detail: "障礙" },
+            { word: "battle", pos: "v", detail: "奮鬥" },
+            { word: "bedridden", pos: "a", detail: "臥病在床的" },
+            { word: "beforehand", pos: "adv", detail: "事前" },
+            { word: "behalf", pos: "n", detail: "代表" },
+            { word: "benevolently", pos: "adv", detail: "仁慈地" },
+            { word: "benign", pos: "a", detail: "良性的" },
+            { word: "bilateral", pos: "a", detail: "雙方的" },
+            { word: "bizarre", pos: "a", detail: "怪異的" },
+            { word: "bleak", pos: "a", detail: "荒涼的" },
+            { word: "blizzard", pos: "n", detail: "暴風雪" },
+            { word: "block", pos: "v", detail: "妨礙" },
+            { word: "blotting paper", pos: "n", detail: "吸墨紙" },
+            { word: "blunder", pos: "n", detail: "錯誤" },
+            { word: "boycott", pos: "v", detail: "聯合抵制" },
+            { word: "break", pos: "n", detail: "中斷" },
+            { word: "brood", pos: "v", detail: "沉思" },
+            { word: "budget", pos: "n", detail: "預算" },
+            { word: "capacity", pos: "n", detail: "容量" },
+            { word: "capitalize", pos: "v", detail: "利用" },
+            { word: "capriciously", pos: "adv", detail: "善變地" },
+            { word: "capture", pos: "v", detail: "捕捉" },
+            { word: "cataclysm", pos: "n", detail: "政治社會劇變" },
+            { word: "cautiously", pos: "adv", detail: "謹慎地" },
+            { word: "celebrity", pos: "n", detail: "名人" },
+            { word: "censor", pos: "v", detail: "審查刪除" },
+            { word: "central", pos: "a", detail: "中心的" },
+            { word: "certify", pos: "v", detail: "證明" },
+            { word: "channel", pos: "v", detail: "導向" },
+            { word: "chaos", pos: "n", detail: "混亂" },
+            { word: "charge", pos: "v", detail: "收費" },
+            { word: "cherish", pos: "v", detail: "珍惜" },
+            { word: "chop", pos: "v", detail: "砍" },
+            { word: "choke", pos: "v", detail: "使窒息、嗆" },
+            { word: "chronic", pos: "a", detail: "習慣性的、長期的、慢性的" },
+            { word: "circumscribe", pos: "v", detail: "限制活動" },
+            { word: "claim", pos: "v", detail: "奪走人命" },
+            { word: "clash", pos: "v", detail: "衝突" },
+            { word: "classified", pos: "a", detail: "分類的" },
+            { word: "coach", pos: "n", detail: "教練" },
+            { word: "coercion", pos: "n", detail: "強迫" },
+            { word: "coherent", pos: "a", detail: "有條理的" },
+            { word: "collaborate", pos: "v", detail: "合作" },
+            { word: "collateral", pos: "n", detail: "抵押品" },
+            { word: "commercial", pos: "a", detail: "商業的" },
+            { word: "commercialize", pos: "v", detail: "商業化" },
+            { word: "commission", pos: "v", detail: "委託製作" },
+            { word: "commit", pos: "v", detail: "犯罪" },
+            { word: "commitment", pos: "n", detail: "誓約" },
+            { word: "commodity", pos: "n", detail: "貨物、商品" },
+            { word: "compel", pos: "v", detail: "強迫" },
+            { word: "competent", pos: "a", detail: "能勝任的" },
+            { word: "competition", pos: "n", detail: "競爭" },
+            { word: "complementary", pos: "a", detail: "互補的" },
+            { word: "compile", pos: "v", detail: "編輯" },
+            { word: "compliment", pos: "v", detail: "稱讚" },
+            { word: "comprise", pos: "v", detail: "由...組成、包含" },
+            { word: "compulsory", pos: "a", detail: "強制的" },
+            { word: "compromise", pos: "n", detail: "妥協" },
+            { word: "conceal", pos: "v", detail: "隱藏" },
+            { word: "concerted", pos: "a", detail: "一致的" },
+            { word: "conclusively", pos: "adv", detail: "確定地" },
+            { word: "concrete", pos: "a", detail: "具體的" },
+            { word: "conducive", pos: "a", detail: "有助於" },
+            { word: "condone", pos: "v", detail: "寬恕" },
+            { word: "condemn", pos: "v", detail: "譴責" },
+            { word: "condense", pos: "v", detail: "濃縮" },
+            { word: "confederate", pos: "a", detail: "同盟的" },
+            { word: "confer", pos: "v", detail: "商量、協議、授予" },
+            { word: "confine", pos: "v/n", detail: "限制、界限" },
+            { word: "confidential", pos: "a", detail: "機密的" },
+            { word: "confirm", pos: "v", detail: "確認" },
+            { word: "confiscate", pos: "v", detail: "沒收、充公" },
+            { word: "confrontation", pos: "n", detail: "對抗" },
+            { word: "conform", pos: "v", detail: "符合、使一致" },
+            { word: "connote", pos: "v", detail: "暗示、隱含" },
+            { word: "conscience", pos: "n", detail: "良心" },
+            { word: "contention", pos: "n", detail: "爭論" },
+            { word: "contingency", pos: "n", detail: "可能性" },
+            { word: "conspicuous", pos: "a", detail: "顯著的" },
+            { word: "contribute", pos: "v", detail: "促成" },
+            { word: "conglomerate", pos: "n", detail: "聚合體" },
+            { word: "consensus", pos: "n", detail: "共識" },
+            { word: "continuous", pos: "a", detail: "連續的" },
+            { word: "constitute", pos: "v", detail: "組成" },
+            { word: "congregate", pos: "v", detail: "聚集" },
+            { word: "consider", pos: "v", detail: "考慮" },
+            { word: "contrast", pos: "n", detail: "對比" },
+            { word: "consultation", pos: "n", detail: "診斷" },
+            { word: "considerable", pos: "a", detail: "相當大的" },
+            { word: "contagious", pos: "a", detail: "接觸傳染的" },
+            { word: "consistent", pos: "a", detail: "符合的" },
+            { word: "controversial", pos: "a", detail: "有爭議的" },
+            { word: "converge", pos: "v", detail: "集中於一點" },
+            { word: "controversy", pos: "n", detail: "爭論" },
+            { word: "convince", pos: "v", detail: "使確信" },
+            { word: "convict", pos: "v", detail: "判...有罪" },
+            { word: "counterfeit", pos: "a", detail: "偽造的" },
+            { word: "correspond", pos: "v", detail: "通信" },
+            { word: "crave", pos: "v", detail: "渴望、想要" },
+            { word: "coverage", pos: "n", detail: "報導" },
+            { word: "convert", pos: "v", detail: "使轉變" },
+            { word: "cordially", pos: "adv", detail: "熱忱地" },
+            { word: "counterpart", pos: "n", detail: "相對應的人或物" },
+            { word: "credulous", pos: "a", detail: "輕信的" },
+            { word: "convertible", pos: "a", detail: "敞篷的" },
+            { word: "correlate", pos: "v", detail: "有相互關係" },
+            { word: "coup", pos: "n", detail: "政變" },
+            { word: "criteria", pos: "n", detail: "標準" },
+            { word: "crystallize", pos: "v", detail: "具體化" },
+            { word: "crucial", pos: "a", detail: "非常重要的" },
+            { word: "cultivate", pos: "v", detail: "培養" },
+            { word: "curb", pos: "v", detail: "抑制" },
+            { word: "custody", pos: "n", detail: "拘留、保管" },
+            { word: "curtail", pos: "v", detail: "縮減" },
+            { word: "dampen", pos: "v", detail: "使沮喪" },
+            { word: "daringly", pos: "adv", detail: "勇敢地" },
+            { word: "deceive", pos: "v", detail: "欺騙" },
+            { word: "deceitful", pos: "a", detail: "虛偽的" },
+            { word: "decennial", pos: "a", detail: "十年一度的" },
+            { word: "decidedly", pos: "adv", detail: "無疑地" },
+            { word: "decline", pos: "v", detail: "拒絕" },
+            { word: "deem", pos: "v", detail: "認為" },
+            { word: "defective", pos: "a", detail: "有瑕疵的" },
+            { word: "deference", pos: "n", detail: "敬意、服從" },
+            { word: "defiance", pos: "n", detail: "反抗" },
+            { word: "deficiency", pos: "n", detail: "缺乏、不足" },
+            { word: "defuse", pos: "v", detail: "緩和化解" },
+            { word: "defy", pos: "v", detail: "違抗" },
+            { word: "dehydration", pos: "n", detail: "脫水" },
+            { word: "deliberate", pos: "v", detail: "慎重考慮" },
+            { word: "deliberately", pos: "adv", detail: "故意地" },
+            { word: "delinquency", pos: "n", detail: "犯罪" },
+            { word: "demeanor", pos: "n", detail: "行為舉止、風度" },
+            { word: "demolish", pos: "v", detail: "拆除" },
+            { word: "denigrate", pos: "v", detail: "貶低" },
+            { word: "detrimental", pos: "a", detail: "有害的" },
+            { word: "detente", pos: "n", detail: "國際緊張關係之緩和" },
+            { word: "detergent", pos: "n", detail: "清潔劑" },
+            { word: "deteriorate", pos: "v", detail: "惡化" },
+            { word: "detest", pos: "v", detail: "厭惡" },
+            { word: "devious", pos: "a", detail: "狡猾的、不正直的" },
+            { word: "devise", pos: "v", detail: "想出、設計" },
+            { word: "dialogue", pos: "n", detail: "對話" },
+            { word: "diction", pos: "n", detail: "措辭、用語" },
+            { word: "dismiss", pos: "v", detail: "不受理" },
+            { word: "dilapidate", pos: "v", detail: "荒廢、破損" },
+            { word: "disclose", pos: "v", detail: "透露" },
+            { word: "disadvantage", pos: "v", detail: "損害" },
+            { word: "discriminate", pos: "v", detail: "歧視" },
+            { word: "dispute", pos: "v", detail: "爭論、爭辯" },
+            { word: "diversity", pos: "n", detail: "多樣性" },
+            { word: "dodge", pos: "v", detail: "逃避" },
+            { word: "donate", pos: "v", detail: "捐贈" },
+            { word: "dilemma", pos: "n", detail: "左右為難" },
+            { word: "diminish", pos: "v", detail: "減少" },
+            { word: "disconcerting", pos: "a", detail: "擾亂的" },
+            { word: "disposal", pos: "n", detail: "處理" },
+            { word: "disparaging", pos: "a", detail: "輕視的、責難的" },
+            { word: "disregard", pos: "v", detail: "忽略、不注意" },
+            { word: "divert", pos: "v", detail: "使轉向" },
+            { word: "domesticate", pos: "v", detail: "馴養" },
+            { word: "downsize", pos: "v", detail: "縮小規模" },
+            { word: "discernible", pos: "a", detail: "可辨別的" },
+            { word: "dire", pos: "a", detail: "極度的" },
+            { word: "discourse", pos: "n", detail: "交談" },
+            { word: "disdainful", pos: "adv", detail: "傲慢地" },
+            { word: "disposable", pos: "a", detail: "用完即丟的" },
+            { word: "distaste", pos: "n", detail: "嫌惡" },
+            { word: "docile", pos: "a", detail: "溫順的" },
+            { word: "dominant", pos: "a", detail: "支配的" },
+            { word: "drawback", pos: "n", detail: "缺點" },
+            { word: "discharge", pos: "v", detail: "允許....離開" },
+            { word: "disabling", pos: "a", detail: "使殘障的" },
+            { word: "discrepancy", pos: "n", detail: "不一致" },
+            { word: "dismay", pos: "n", detail: "驚慌、沮喪" },
+            { word: "disproportionately", pos: "adv", detail: "不成比例地" },
+            { word: "distinguish", pos: "v", detail: "分辨" },
+            { word: "documentary", pos: "n", detail: "紀錄片" },
+            { word: "dominate", pos: "v", detail: "在...中占主要地位" },
+            { word: "drastic", pos: "a", detail: "激烈的" },
+            { word: "drought", pos: "n", detail: "乾旱" },
+            { word: "dual", pos: "a", detail: "雙重的" },
+            { word: "dubious", pos: "a", detail: "可疑的" },
+            { word: "dumbfounded", pos: "a", detail: "嚇得目瞪口呆的" },
+            { word: "duplicate", pos: "n", detail: "複製品" },
+            { word: "echo", pos: "v", detail: "使迴響、重複" },
+            { word: "edible", pos: "a", detail: "可食的" },
+            { word: "efface", pos: "v", detail: "抹去" },
+            { word: "efficacy", pos: "n", detail: "功效" },
+            { word: "efficiency", pos: "n", detail: "效率" },
+            { word: "efficient", pos: "a", detail: "有效率的" },
+            { word: "elaborate", pos: "v/adv", detail: "詳述、精心製作" },
+            { word: "elated", pos: "a", detail: "興高采烈的" },
+            { word: "eliminate", pos: "v", detail: "消除" },
+            { word: "elite", pos: "a", detail: "精英的" },
+            { word: "eloquent", pos: "a", detail: "雄辯的" },
+            { word: "embezzlement", pos: "n", detail: "挪用公款、侵佔" },
+            { word: "emend", pos: "v", detail: "修訂" },
+            { word: "emerge", pos: "v", detail: "出現" },
+            { word: "emerging", pos: "a", detail: "出現的" },
+            { word: "emigrate", pos: "v", detail: "移民" },
+            { word: "emission", pos: "n", detail: "排出物" },
+            { word: "emit", pos: "v", detail: "發射" },
+            { word: "emphasis", pos: "n", detail: "強調" },
+            { word: "employer", pos: "n", detail: "雇主" },
+            { word: "engrossed", pos: "a", detail: "全神貫注的" },
+            { word: "ensure", pos: "v", detail: "確保" },
+            { word: "ephemeral", pos: "a", detail: "短暫的" },
+            { word: "erode", pos: "v", detail: "侵蝕、損壞" },
+            { word: "espousal", pos: "n", detail: "信奉、支持" },
+            { word: "encirclement", pos: "n", detail: "包圍" },
+            { word: "erosion", pos: "n", detail: "侵蝕" },
+            { word: "encumber", pos: "v", detail: "阻礙" },
+            { word: "enormity", pos: "n", detail: "殘暴、嚴重" },
+            { word: "enforce", pos: "v", detail: "實施" },
+            { word: "enroll", pos: "v", detail: "入學" },
+            { word: "enhance", pos: "v", detail: "增進、提高" },
+            { word: "enthusiastic", pos: "a", detail: "充滿熱忱的" },
+            { word: "enthusiasm", pos: "n", detail: "熱忱" },
+            { word: "epoch", pos: "n", detail: "時期時代" },
+            { word: "epitome", pos: "n", detail: "摘要、縮影" },
+            { word: "epidemic", pos: "n/a", detail: "傳傳染病、流行性的" },
+            { word: "escalate", pos: "v", detail: "升高、升級" },
+            { word: "eruption", pos: "n", detail: "爆發" },
+            { word: "evasive", pos: "a", detail: "逃避、迴避、閃爍其詞的" },
+            { word: "essential", pos: "n", detail: "必需品" },
+            { word: "entrepreneur", pos: "n", detail: "企業家" },
+            { word: "eventually", pos: "adv", detail: "最後" },
+            { word: "evolution", pos: "n", detail: "進化" },
+            { word: "exasperation", pos: "n", detail: "憤怒" },
+            { word: "exceed", pos: "v", detail: "超過" },
+            { word: "excel", pos: "v", detail: "擅長、勝過別人" },
+            { word: "exhausted", pos: "a", detail: "筋評力盡的" },
+            { word: "expense", pos: "n", detail: "費用、代價" },
+            { word: "exploitation", pos: "n", detail: "剝削" },
+            { word: "extensive", pos: "a", detail: "廣泛的" },
+            { word: "exception", pos: "n", detail: "例外" },
+            { word: "exhaustively", pos: "adv", detail: "徹底地、廣泛地" },
+            { word: "expiration", pos: "n", detail: "期滿" },
+            { word: "explore", pos: "v", detail: "探險" },
+            { word: "extradite", pos: "v", detail: "引渡" },
+            { word: "exclusive", pos: "a", detail: "唯一的、專用的" },
+            { word: "expand", pos: "v", detail: "擴大" },
+            { word: "explicit", pos: "a", detail: "明確的" },
+            { word: "expose", pos: "v", detail: "使暴露" },
+            { word: "facilitate", pos: "v", detail: "使便利" },
+            { word: "execution", pos: "n", detail: "執行" },
+            { word: "expect", pos: "v", detail: "期待" },
+            { word: "exploit", pos: "v", detail: "開採、利用" },
+            { word: "exquisite", pos: "a", detail: "精緻的" },
+            { word: "fallacy", pos: "n", detail: "謬誤" },
+            { word: "famine", pos: "n", detail: "饑荒" },
+            { word: "fascinate", pos: "v", detail: "使著迷" },
+            { word: "feasible", pos: "a", detail: "可行的" },
+            { word: "feature", pos: "n", detail: "特徵" },
+            { word: "fee", pos: "n", detail: "費用" },
+            { word: "felicitous", pos: "a", detail: "幸福的、恰當的" },
+            { word: "fell", pos: "v", detail: "砍伐、跌倒" },
+            { word: "fertile", pos: "a", detail: "肥沃的" },
+            { word: "filament", pos: "n", detail: "纖維細絲" },
+            { word: "filial", pos: "a", detail: "子女的、孝順的" },
+            { word: "financier", pos: "n", detail: "財政家、金融業者" },
+            { word: "finite", pos: "a", detail: "有限的" },
+            { word: "flabby", pos: "a", detail: "(肌肉)鬆弛的" },
+            { word: "flag", pos: "v", detail: "衰退" },
+            { word: "flaw", pos: "n", detail: "瑕疵" },
+            { word: "fledgling", pos: "n/adj", detail: "新手、剛開始的" },
+            { word: "flourish", pos: "v", detail: "繁榮" },
+            { word: "forgive", pos: "v", detail: "寬恕、原諒" },
+            { word: "fraudulent", pos: "a", detail: "騙人的" },
+            { word: "fundamentally", pos: "adv", detail: "基本上、本質上" },
+            { word: "gauzy", pos: "a", detail: "薄紗般的、淡淡的" },
+            { word: "geologist", pos: "n", detail: "地質學家" },
+            { word: "gloomy", pos: "a", detail: "消沉的、沮喪的" },
+            { word: "grasp", pos: "v", detail: "了解" },
+            { word: "hazard", pos: "n", detail: "危險" },
+            { word: "henceforth", pos: "adv", detail: "今後" },
+            { word: "fluently", pos: "adv", detail: "流利地" },
+            { word: "formulate", pos: "v", detail: "有系統地陳述" },
+            { word: "frightened", pos: "a", detail: "害怕的" },
+            { word: "futile", pos: "a", detail: "徒勞的" },
+            { word: "gear", pos: "v", detail: "使適合" },
+            { word: "germane", pos: "a", detail: "有關聯的" },
+            { word: "gluttony", pos: "n", detail: "貪心、暴食" },
+            { word: "greed", pos: "n", detail: "貪婪" },
+            { word: "hazardous", pos: "a", detail: "危險的" },
+            { word: "hesitate", pos: "v", detail: "猶豫" },
+            { word: "foliage", pos: "n", detail: "葉子" },
+            { word: "fragile", pos: "a", detail: "易碎的" },
+            { word: "frugal", pos: "a", detail: "節省的" },
+            { word: "gadget", pos: "n", detail: "裝置、器具" },
+            { word: "generalize", pos: "v", detail: "推廣" },
+            { word: "germinate", pos: "v", detail: "發芽" },
+            { word: "graft", pos: "n", detail: "(皮膚)移植" },
+            { word: "greedy", pos: "a", detail: "渴望的、貪心的" },
+            { word: "hectic", pos: "a", detail: "緊張忙碌的" },
+            { word: "heterogeneity", pos: "n", detail: "異質" },
+            { word: "forfeit", pos: "v", detail: "喪失(權力)、沒收" },
+            { word: "franchise", pos: "n", detail: "參政權" },
+            { word: "frustrated", pos: "a", detail: "受挫的" },
+            { word: "galaxy", pos: "n", detail: "銀河" },
+            { word: "genuine", pos: "a", detail: "真正的" },
+            { word: "gerontology", pos: "n", detail: "老年學" },
+            { word: "gerontocrat", pos: "n", detail: "年老的官員" },
+            { word: "graphite", pos: "n", detail: "石墨" },
+            { word: "harshness", pos: "n", detail: "冷酷無情" },
+            { word: "hemisphere", pos: "n", detail: "半球" },
+            { word: "hilarious", pos: "a", detail: "有趣的" },
+            { word: "hinder", pos: "v", detail: "妨礙" },
+            { word: "hinge", pos: "v", detail: "取決於" },
+            { word: "hoarse", pos: "a", detail: "沙啞的" },
+            { word: "holocaust", pos: "n", detail: "大破壞、大屠殺" },
+            { word: "homicide", pos: "n", detail: "殺人" },
+            { word: "homogeneous", pos: "a", detail: "同質性的" },
+            { word: "horn", pos: "n", detail: "喇叭" },
+            { word: "hostile", pos: "a", detail: "有敵意的" },
+            { word: "hub", pos: "n", detail: "中心、中樞" },
+            { word: "humane", pos: "a", detail: "仁慈的、人道的" },
+            { word: "hybrid", pos: "a", detail: "雜種的" },
+            { word: "idolize", pos: "v", detail: "把...視為偶像" },
+            { word: "illiterate", pos: "a", detail: "文盲的" },
+            { word: "illusion", pos: "n", detail: "幻影、幻想" },
+            { word: "illustrate", pos: "v", detail: "說明" },
+            { word: "illustration", pos: "n", detail: "插圖、圖解" },
+            { word: "immensely", pos: "adv", detail: "極大地、非常" },
+            { word: "impact", pos: "n", detail: "影響" },
+            { word: "immerse", pos: "v", detail: "使熱衷於" },
+            { word: "impartial", pos: "a", detail: "公正的、無偏見的" },
+            { word: "imminent", pos: "a", detail: "即將發生的" },
+            { word: "immunize", pos: "v", detail: "使免疫" },
+            { word: "impediment", pos: "n", detail: "缺陷、障礙" },
+            { word: "impending", pos: "a", detail: "即將發生的" },
+            { word: "imperative", pos: "a", detail: "絕對必要的" },
+            { word: "imperfection", pos: "n", detail: "缺點" },
+            { word: "implement", pos: "v", detail: "實施" },
+            { word: "impose", pos: "v", detail: "強制執行、把...強加於" },
+            { word: "incessantly", pos: "adv", detail: "不停地" },
+            { word: "incompetent", pos: "a", detail: "無能的、不稱職的" },
+            { word: "indoors", pos: "adv", detail: "在室內" },
+            { word: "infectious", pos: "a", detail: "有傳傳染性的" },
+            { word: "infuriate", pos: "v", detail: "激怒" },
+            { word: "inherent", pos: "a", detail: "固定的、與生俱來的" },
+            { word: "initiate", pos: "v", detail: "開始、創始" },
+            { word: "insinuate", pos: "v", detail: "巧妙地指示、含沙射影" },
+            { word: "intact", pos: "a", detail: "完整無缺的" },
+            { word: "interest", pos: "n", detail: "利益、利息" },
+            { word: "intoxicated", pos: "a", detail: "喝醉的" },
+            { word: "introvert", pos: "n", detail: "內向的人" },
+            { word: "inviolate", pos: "a", detail: "不受侵犯的" },
+            { word: "irresistible", pos: "a", detail: "不能抵抗的" },
+            { word: "impromptu", pos: "a", detail: "即席的、即興的" },
+            { word: "incident", pos: "n", detail: "事件" },
+            { word: "incorporate", pos: "v", detail: "合併" },
+            { word: "industrious", pos: "a", detail: "勤勉的" },
+            { word: "infinitesimal", pos: "a", detail: "微少的" },
+            { word: "ingenious", pos: "a", detail: "巧妙的" },
+            { word: "inhibit", pos: "v", detail: "制止" },
+            { word: "innovative", pos: "a", detail: "革新的" },
+            { word: "inspire", pos: "v", detail: "激勵" },
+            { word: "integrate", pos: "v", detail: "整合" },
+            { word: "interfere", pos: "v", detail: "干涉" },
+            { word: "intrepid", pos: "a", detail: "勇猛的、大膽的" },
+            { word: "invaluable", pos: "a", detail: "珍貴的" },
+            { word: "invoke", pos: "v", detail: "求助於、呼叫" },
+            { word: "impulse", pos: "v", detail: "衝動" },
+            { word: "inclination", pos: "n", detail: "傾向" },
+            { word: "incorrigible", pos: "a", detail: "任性的、不可救藥的" },
+            { word: "inevitable", pos: "a", detail: "不可避免的" },
+            { word: "inflame", pos: "v", detail: "激起" },
+            { word: "inhabit", pos: "v", detail: "居住" },
+            { word: "ingredient", pos: "n", detail: "成分" },
+            { word: "inimical", pos: "a", detail: "有害的" },
+            { word: "innuendo", pos: "n", detail: "諷刺、影射" },
+            { word: "instantaneous", pos: "adv", detail: "瞬間的" },
+            { word: "intelligence", pos: "n", detail: "聰明才智" },
+            { word: "interrupt", pos: "v", detail: "打斷" },
+            { word: "intricate", pos: "a", detail: "錯綜複雜的" },
+            { word: "invest", pos: "v", detail: "投資" },
+            { word: "irrespective", pos: "a", detail: "不...的" },
+            { word: "irrevocably", pos: "adv", detail: "不能挽回地" },
+            { word: "inaccessibility", pos: "n", detail: "很難到達" },
+            { word: "incompatible", pos: "a", detail: "不相容的、矛盾的" },
+            { word: "indispensable", pos: "a", detail: "不可或缺的" },
+            { word: "inexplicable", pos: "a", detail: "不能解釋的" },
+            { word: "inform", pos: "v", detail: "通知" },
+            { word: "initial", pos: "a", detail: "起初的、一開始的" },
+            { word: "inquisitive", pos: "a", detail: "好問的、好奇的" },
+            { word: "insurmountable", pos: "a", detail: "無法克服的" },
+            { word: "intention", pos: "n", detail: "意圖、打算" },
+            { word: "intonation", pos: "n", detail: "語調" },
+            { word: "intrigue", pos: "v", detail: "使感興趣" },
+            { word: "investigate", pos: "v", detail: "調查" },
+            { word: "irate", pos: "a", detail: "生氣的" },
+            { word: "irritable", pos: "a", detail: "性急的、易怒的" },
+            { word: "isolated", pos: "a", detail: "孤立的" },
+            { word: "irritated", pos: "a", detail: "疼痛的、發炎的" },
+            { word: "involve", pos: "v", detail: "包括、牽涉" },
+            { word: "issue", pos: "n", detail: "議題、關鍵" },
+            { word: "jaunt", pos: "n", detail: "短程旅行" },
+            { word: "jeopardize", pos: "v", detail: "危害" },
+            { word: "jeopardy", pos: "n", detail: "危險" },
+            { word: "juicy", pos: "a", detail: "有趣的" },
+            { word: "juncture", pos: "n", detail: "時機" },
+            { word: "justice", pos: "n", detail: "司法、正義" },
+            { word: "justification", pos: "n", detail: "辯護" },
+            { word: "justly", pos: "adv", detail: "恰如其份地" },
+            { word: "ken", pos: "n", detail: "知識、了解" },
+            { word: "kick", pos: "v", detail: "戒除" },
+            { word: "lamentable", pos: "a", detail: "令人惋惜的" },
+            { word: "landmark", pos: "n", detail: "地標" },
+            { word: "lane", pos: "n", detail: "車道" },
+            { word: "languid", pos: "a", detail: "精神不振的" },
+            { word: "latitude", pos: "n", detail: "緯度" },
+            { word: "legitimate", pos: "a", detail: "正當的、合法的" },
+            { word: "legal", pos: "a", detail: "合法的、有關法律的" },
+            { word: "lethargic", pos: "a", detail: "遲鈍的、懶洋洋的" },
+            { word: "lie", pos: "v", detail: "位於" },
+            { word: "level", pos: "a", detail: "平坦的" },
+            { word: "limit", pos: "v", detail: "限制" },
+            { word: "liability", pos: "n", detail: "責任" },
+            { word: "liable", pos: "a", detail: "容易...的" },
+            { word: "loophole", pos: "n", detail: "漏洞" },
+            { word: "magnate", pos: "n", detail: "大亨" },
+            { word: "magnitude", pos: "n", detail: "重大、重要" },
+            { word: "malign", pos: "v", detail: "誹謗" },
+            { word: "mark", pos: "v", detail: "標明" },
+            { word: "millennium", pos: "n", detail: "一千年" },
+            { word: "momentum", pos: "n", detail: "動力" },
+            { word: "motivate", pos: "v", detail: "引起動機" },
+            { word: "myriad", pos: "n", detail: "無數" },
+            { word: "negligible", pos: "a", detail: "微不足道的" },
+            { word: "maintain", pos: "v", detail: "保持" },
+            { word: "maltreat", pos: "v", detail: "虐待" },
+            { word: "markedly", pos: "adv", detail: "顯著地" },
+            { word: "mimic", pos: "v", detail: "模仿" },
+            { word: "monarch", pos: "n", detail: "君主" },
+            { word: "muddle", pos: "v", detail: "胡亂應付" },
+            { word: "nadir", pos: "n", detail: "最低點" },
+            { word: "neurotic", pos: "a", detail: "神經過敏的、不安的" },
+            { word: "negotiation", pos: "n", detail: "談判" },
+            { word: "magnanimous", pos: "a", detail: "寬宏大量的" },
+            { word: "makeshift", pos: "a", detail: "暫時的" },
+            { word: "mandatory", pos: "a", detail: "強制性的" },
+            { word: "microcosm", pos: "n", detail: "微觀世界、縮圖" },
+            { word: "merit", pos: "v", detail: "應得" },
+            { word: "modest", pos: "a", detail: "謙虛的" },
+            { word: "miniature", pos: "a", detail: "小規模的、微型的" },
+            { word: "monologue", pos: "n", detail: "獨白" },
+            { word: "multilingual", pos: "a", detail: "使用多種語言的" },
+            { word: "malformed", pos: "a", detail: "畸形的" },
+            { word: "manifest", pos: "v", detail: "表示" },
+            { word: "moonlight", pos: "v", detail: "兼差" },
+            { word: "mutual", pos: "a", detail: "互相的" },
+            { word: "negligent", pos: "a", detail: "疏忽的" },
+            { word: "niece", pos: "n", detail: "姪女、外甥女" },
+            { word: "nomination", pos: "n", detail: "提名" },
+            { word: "nondescript", pos: "a", detail: "沒有特徵的" },
+            { word: "nostalgic", pos: "a", detail: "懷舊的" },
+            { word: "notion", pos: "n", detail: "概念" },
+            { word: "notoriously", pos: "adv", detail: "惡名昭彰地" },
+            { word: "novice", pos: "n", detail: "新手" },
+            { word: "nuance", pos: "n", detail: "(音調、措辭、感情)細微差異" },
+            { word: "nutritional", pos: "a", detail: "有營養的" },
+            { word: "obliged", pos: "a", detail: "有義務的" },
+            { word: "observe", pos: "v", detail: "注意" },
+            { word: "obstacle", pos: "n", detail: "障礙" },
+            { word: "obvious", pos: "a", detail: "明顯的" },
+            { word: "occult", pos: "a", detail: "玄奧的、超自然的神學" },
+            { word: "omniscient", pos: "a", detail: "無所不知的" },
+            { word: "onset", pos: "n", detail: "襲擊、開始" },
+            { word: "onus", pos: "n", detail: "責任、負荷" },
+            { word: "oppose", pos: "v", detail: "反對" },
+            { word: "optical", pos: "a", detail: "視覺的" },
+            { word: "optimal", pos: "a", detail: "最佳的、最宜的" },
+            { word: "optimistic", pos: "a", detail: "樂觀的" },
+            { word: "orthodox", pos: "a", detail: "正統的、正當的" },
+            { word: "ostensibly", pos: "adv", detail: "表面上地" },
+            { word: "outcome", pos: "n", detail: "結果" },
+            { word: "outfit", pos: "n", detail: "服裝" },
+            { word: "outing", pos: "n", detail: "出遊、遠足" },
+            { word: "outpace", pos: "v", detail: "速度比...快" },
+            { word: "arrogant", pos: "a", detail: "盛氣凌人的" },
+            { word: "overcome", pos: "v", detail: "克服" },
+            { word: "overwhelmingly", pos: "adv", detail: "壓倒性地" },
+            { word: "paradoxical", pos: "a", detail: "矛盾的" },
+            { word: "overhaul", pos: "v", detail: "徹底檢查" },
+            { word: "overlook", pos: "v", detail: "忽略" },
+            { word: "palatable", pos: "a", detail: "美味的、可接受的" },
+            { word: "panacea", pos: "n", detail: "萬靈丹" },
+            { word: "panic", pos: "n", detail: "恐慌" },
+            { word: "paralyze", pos: "v", detail: "使癱瘓" },
+            { word: "parasite", pos: "n", detail: "寄生蟲" },
+            { word: "parole", pos: "n", detail: "假釋" },
+            { word: "penalty", pos: "n", detail: "懲罰" },
+            { word: "penetrate", pos: "v", detail: "穿透" },
+            { word: "perfidious", pos: "a", detail: "不忠的、奸詐的" },
+            { word: "permitted", pos: "a", detail: "被許可的" },
+            { word: "permanently", pos: "adv", detail: "永久地" },
+            { word: "perpendicularly", pos: "adv", detail: "垂直地" },
+            { word: "perpetual", pos: "a", detail: "永久的、長期的" },
+            { word: "persist", pos: "v", detail: "持續" },
+            { word: "perspective", pos: "n", detail: "正確的眼光、透徹的看法" },
+            { word: "persuade", pos: "v", detail: "說服" },
+            { word: "perpetuate", pos: "v", detail: "使永恆" },
+            { word: "persuasive", pos: "a", detail: "有說服力的" },
+            { word: "pertinent", pos: "a", detail: "有關的、貼切的" },
+            { word: "petrified", pos: "a", detail: "石化的" },
+            { word: "petty", pos: "a", detail: "瑣碎的、小小的" },
+            { word: "phase", pos: "n", detail: "月的盈虧、階段" },
+            { word: "physical", pos: "a", detail: "有形的、實物的" },
+            { word: "physiological", pos: "a", detail: "生理的" },
+            { word: "pervade", pos: "v", detail: "充滿、瀰漫" },
+            { word: "phenomenal", pos: "a", detail: "了不起的" },
+            { word: "pile", pos: "v", detail: "堆積" },
+            { word: "pleasing", pos: "a", detail: "令人喜愛的" },
+            { word: "plunge", pos: "v", detail: "投入、衝入" },
+            { word: "placate", pos: "v", detail: "安慰、平息" },
+            { word: "planetarium", pos: "n", detail: "天文館" },
+            { word: "portfolio", pos: "n", detail: "有價證券" },
+            { word: "postulate", pos: "v", detail: "假定" },
+            { word: "piety", pos: "n", detail: "孝順" },
+            { word: "plausible", pos: "a", detail: "似乎合理的" },
+            { word: "pleasurable", pos: "a", detail: "令人愉快的" },
+            { word: "plebiscite", pos: "n", detail: "公民投票" },
+            { word: "pledge", pos: "v", detail: "保證、發誓" },
+            { word: "pocket", pos: "n", detail: "一小群、一小批" },
+            { word: "pollution", pos: "n", detail: "污染" },
+            { word: "ponder", pos: "v", detail: "沉思" },
+            { word: "potential", pos: "n", detail: "潛力" },
+            { word: "practical", pos: "a", detail: "實際的" },
+            { word: "precision", pos: "n", detail: "精確" },
+            { word: "prediction", pos: "n", detail: "預測" },
+            { word: "preeminence", pos: "n", detail: "卓越、傑出" },
+            { word: "preliminary", pos: "a", detail: "初步的" },
+            { word: "premise", pos: "n", detail: "前提、場所、建築" },
+            { word: "precautions", pos: "n", detail: "預防措施" },
+            { word: "predilection", pos: "n", detail: "偏好" },
+            { word: "preoccupation", pos: "n", detail: "全神貫注" },
+            { word: "prerequisite", pos: "n", detail: "先決條件" },
+            { word: "prescription", pos: "n", detail: "處方" },
+            { word: "prevalent", pos: "a", detail: "普遍的" },
+            { word: "preservation", pos: "n", detail: "保存" },
+            { word: "press", pos: "n", detail: "新聞界" },
+            { word: "prime", pos: "n", detail: "全盛時期" },
+            { word: "presume", pos: "v", detail: "假定" },
+            { word: "primarily", pos: "adv", detail: "主要地" },
+            { word: "probation", pos: "n", detail: "試用期" },
+            { word: "prodigious", pos: "a", detail: "驚人的" },
+            { word: "proliferate", pos: "v", detail: "急速增加" },
+            { word: "promulgate", pos: "v", detail: "宣佈" },
+            { word: "property", pos: "n", detail: "特性" },
+            { word: "proximity", pos: "n", detail: "鄰近" },
+            { word: "qualifying", pos: "a", detail: "資格檢定的" },
+            { word: "principal", pos: "a/n", detail: "主要的、本金" },
+            { word: "probe", pos: "v", detail: "探查" },
+            { word: "professional", pos: "n", detail: "專家" },
+            { word: "proportion", pos: "n", detail: "比例" },
+            { word: "punctual", pos: "a", detail: "準時的" },
+            { word: "qualms", pos: "n", detail: "不安" },
+            { word: "prevarication", pos: "n", detail: "搪塞" },
+            { word: "priority", pos: "n", detail: "優先權" },
+            { word: "proceedings", pos: "n", detail: "訴訟程序、程序" },
+            { word: "proficient", pos: "a", detail: "精通的" },
+            { word: "prologue", pos: "n", detail: "序言、開場白" },
+            { word: "proof", pos: "n", detail: "證據" },
+            { word: "propose", pos: "v", detail: "提議" },
+            { word: "privilege", pos: "n", detail: "榮幸" },
+            { word: "process", pos: "v", detail: "加工、處理" },
+            { word: "profundity", pos: "n", detail: "深度、深刻" },
+            { word: "promote", pos: "v", detail: "升遷" },
+            { word: "propaganda", pos: "n", detail: "宣傳" },
+            { word: "prone", pos: "a", detail: "容易的、有...傾向的" },
+            { word: "purchaser", pos: "n", detail: "顧客" },
+            { word: "quarantine", pos: "v", detail: "檢疫" },
+            { word: "prosecution", pos: "n", detail: "起訴" },
+            { word: "pursue", pos: "v", detail: "追捕、追求" },
+            { word: "rampant", pos: "a", detail: "猖獗的、蔓延的" },
+            { word: "randomly", pos: "adv", detail: "隨機地、不加選擇地" },
+            { word: "ransom", pos: "n", detail: "贖金" },
+            { word: "rapport", pos: "n", detail: "密切的關係" },
+            { word: "rational", pos: "a", detail: "有理性的" },
+            { word: "rationalization", pos: "n", detail: "合理化" },
+            { word: "rebuttal", pos: "n", detail: "反駁" },
+            { word: "recent", pos: "a", detail: "最近的" },
+            { word: "recluse", pos: "n", detail: "隱士" },
+            { word: "recognition", pos: "n", detail: "認可、承認" },
+            { word: "recognize", pos: "v", detail: "認出" },
+            { word: "reconcile", pos: "v", detail: "和解" },
+            { word: "recruit", pos: "v", detail: "招募(新成員)" },
+            { word: "recycle", pos: "v", detail: "回收" },
+            { word: "reduction", pos: "n", detail: "減少" },
+            { word: "redundant", pos: "a", detail: "多餘的、重複的" },
+            { word: "reform", pos: "v", detail: "改革" },
+            { word: "regard", pos: "n", detail: "關係" },
+            { word: "reiterate", pos: "v", detail: "重複" },
+            { word: "relatively", pos: "adv", detail: "相對地" },
+            { word: "regenerate", pos: "v", detail: "革新、使更生" },
+            { word: "rejoice", pos: "v", detail: "高興" },
+            { word: "reliable", pos: "a", detail: "可信賴的" },
+            { word: "regressive", pos: "a", detail: "退化的" },
+            { word: "rejuvenate", pos: "v", detail: "使返老還童" },
+            { word: "reluctant", pos: "a", detail: "不情願的" },
+            { word: "rehabilitate", pos: "v", detail: "使恢復" },
+            { word: "relative", pos: "n", detail: "親戚" },
+            { word: "remedy", pos: "n", detail: "補救方法" },
+            { word: "remote", pos: "a", detail: "偏遠的" },
+            { word: "render", pos: "v", detail: "使成為" },
+            { word: "repatriate", pos: "v", detail: "遣返" },
+            { word: "replete", pos: "a", detail: "充滿的" },
+            { word: "replica", pos: "n", detail: "複製品" },
+            { word: "report", pos: "v", detail: "報導" },
+            { word: "reprimand", pos: "v", detail: "懲戒" },
+            { word: "reproof", pos: "n", detail: "譴責" },
+            { word: "reputation", pos: "n", detail: "聲譽" },
+            { word: "rescue", pos: "v", detail: "解救" },
+            { word: "resent", pos: "v", detail: "痛恨" },
+            { word: "resist", pos: "v", detail: "抗拒" },
+            { word: "resources", pos: "n", detail: "資源" },
+            { word: "restriction", pos: "n", detail: "限制" },
+            { word: "retain", pos: "v", detail: "保留" },
+            { word: "retaliate", pos: "v", detail: "報復" },
+            { word: "retard", pos: "v", detail: "減緩、延遲" },
+            { word: "retentive", pos: "a", detail: "記憶性好的" },
+            { word: "retire", pos: "v", detail: "退休" },
+            { word: "retrograde", pos: "a", detail: "退步的" },
+            { word: "retrospect", pos: "n", detail: "回顧" },
+            { word: "reunion", pos: "n", detail: "團聚" },
+            { word: "review", pos: "v", detail: "複習" },
+            { word: "revoke", pos: "v", detail: "撤回" },
+            { word: "revolt", pos: "n", detail: "叛亂" },
+            { word: "revolutionize", pos: "v", detail: "革新" },
+            { word: "rise", pos: "v", detail: "上升" },
+            { word: "room", pos: "n", detail: "機會、空間" },
+            { word: "rudimentary", pos: "a", detail: "基本的" },
+            { word: "rumble", pos: "v", detail: "(雷聲、車輛、肚子)隆隆作響" },
+            { word: "rummage", pos: "v", detail: "翻找" },
+            { word: "rustic", pos: "a", detail: "鄉村的、粗野的" },
+            { word: "ruthlessly", pos: "adv", detail: "無情地、殘酷地" },
+            { word: "sacrilegious", pos: "a", detail: "該受天譴的" },
+            { word: "salubrious", pos: "a", detail: "有益健康的" },
+            { word: "salvage", pos: "v", detail: "搶救" },
+            { word: "sanction", pos: "n", detail: "制裁" },
+            { word: "sanguine", pos: "a", detail: "樂觀的" },
+            { word: "sardonic", pos: "a", detail: "嘲弄的、挖苦的" },
+            { word: "savvy", pos: "a", detail: "聰明的" },
+            { word: "say", pos: "n", detail: "發言權" },
+            { word: "scatter", pos: "v", detail: "散布" },
+            { word: "scribble", pos: "v", detail: "潦草書寫" },
+            { word: "script", pos: "n", detail: "(戲劇)腳本" },
+            { word: "scrupulously", pos: "adv", detail: "小心地" },
+            { word: "scrutinize", pos: "v", detail: "詳細審查" },
+            { word: "scuffle", pos: "n", detail: "扭打" },
+            { word: "secluded", pos: "a", detail: "偏僻的" },
+            { word: "seemingly", pos: "adv", detail: "表面上、看起來" },
+            { word: "segregation", pos: "n", detail: "種族隔離" },
+            { word: "seize", pos: "v", detail: "扣押、沒收" },
+            { word: "self-annihilation", pos: "n", detail: "自我毀滅" },
+            { word: "senior", pos: "a", detail: "年長的" },
+            { word: "sentimental", pos: "a", detail: "感情的、情緒的" },
+            { word: "sequence", pos: "n", detail: "順序" },
+            { word: "shameful", pos: "a", detail: "可恥的" },
+            { word: "shortcut", pos: "n", detail: "捷徑" },
+            { word: "siblings", pos: "n", detail: "兄弟姊妹" },
+            { word: "simulation", pos: "n", detail: "模仿" },
+            { word: "simultaneously", pos: "adv", detail: "同時地" },
+            { word: "singe", pos: "v", detail: "燒焦" },
+            { word: "skeptical", pos: "a", detail: "懷疑的" },
+            { word: "skillful", pos: "a", detail: "巧妙的、熟練的" },
+            { word: "slash", pos: "v", detail: "大幅削減" },
+            { word: "slender", pos: "a", detail: "苗條的" },
+            { word: "sluggish", pos: "a", detail: "遲緩的、懶洋洋的" },
+            { word: "solitude", pos: "n", detail: "孤獨" },
+            { word: "solution", pos: "n", detail: "解決之道" },
+            { word: "sophisticated", pos: "a", detail: "複雜的" },
+            { word: "sovereign", pos: "a", detail: "主權獨立的" },
+            { word: "span", pos: "n", detail: "(持續)時間" },
+            { word: "spark", pos: "v", detail: "引起" },
+            { word: "spectator", pos: "n", detail: "觀眾" },
+            { word: "speculate", pos: "v", detail: "沉思、投機" },
+            { word: "split", pos: "v", detail: "分配、分擔" },
+            { word: "stamina", pos: "n", detail: "活力" },
+            { word: "stammer", pos: "n", detail: "口吃" },
+            { word: "standoff", pos: "n", detail: "僵持" },
+            { word: "staple", pos: "v", detail: "(用釘書機)釘" },
+            { word: "status", pos: "n", detail: "地位" },
+            { word: "staunchly", pos: "adv", detail: "堅定地" },
+            { word: "stereotype", pos: "n", detail: "刻板印象" },
+            { word: "stern", pos: "a", detail: "嚴格的" },
+            { word: "stigmatize", pos: "v", detail: "指責、打上烙印" },
+            { word: "stipulate", pos: "v", detail: "規定" },
+            { word: "strained", pos: "a", detail: "緊張的" },
+            { word: "strait", pos: "n", detail: "海峽" },
+            { word: "strenuously", pos: "adv", detail: "激烈地" },
+            { word: "stressful", pos: "a", detail: "有壓力的" },
+            { word: "strictly", pos: "adv", detail: "嚴格地" },
+            { word: "strike", pos: "v", detail: "達成、打擊" },
+            { word: "striking", pos: "a", detail: "顯著的" },
+            { word: "struggle", pos: "n", detail: "奮鬥" },
+            { word: "subject", pos: "a", detail: "易受...的" },
+            { word: "subordinate", pos: "v", detail: "使成為次要的、使居下位" },
+            { word: "subsidize", pos: "v", detail: "資助" },
+            { word: "substitute", pos: "n", detail: "代替品" },
+            { word: "succinct", pos: "a", detail: "簡潔的" },
+            { word: "suffice", pos: "v", detail: "足夠" },
+            { word: "sufficient", pos: "a", detail: "足夠的" },
+            { word: "suggest", pos: "v", detail: "暗示" },
+            { word: "summon", pos: "v", detail: "傳喚" },
+            { word: "supersede", pos: "v", detail: "取代" },
+            { word: "supple", pos: "a", detail: "柔軟的、靈活的" },
+            { word: "supplement", pos: "v", detail: "補充" },
+            { word: "survive", pos: "v", detail: "生存" },
+            { word: "susceptible", pos: "a", detail: "易受影響的" },
+            { word: "suspense", pos: "n", detail: "焦慮、不安" },
+            { word: "swarm", pos: "n", detail: "(昆蟲)群" },
+            { word: "sweep", pos: "v", detail: "橫掃" },
+            { word: "synchronize", pos: "v", detail: "對(鐘錶的)時間、同步" },
+            { word: "syndrome", pos: "n", detail: "症候群" },
+            { word: "synthesis", pos: "n", detail: "結合體、合成" },
+            { word: "synthetically", pos: "adv", detail: "人造地、合成地" },
+            { word: "tantamount", pos: "a", detail: "相等的" },
+            { word: "technique", pos: "n", detail: "技術、技巧" }
+        ];
+
+        let state = {
+            searchTerm: "",
+            currentIndex: 0,
+            isFlipped: false,
+            viewMode: "card", // "card" or "list"
+            filteredWords: [...wordData]
+        };
+
+        // 初始化
+        function init() {
+            document.getElementById('total-count').textContent = `共計 ${wordData.length} 個單字`;
+            render();
+        }
+
+        // 搜尋處理
+        function handleSearch(val) {
+            state.searchTerm = val.toLowerCase();
+            state.filteredWords = wordData.filter(item => 
+                item.word.toLowerCase().includes(state.searchTerm) ||
+                item.detail.includes(state.searchTerm)
+            );
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            render();
+        }
+
+        // 切換模式
+        function toggleViewMode() {
+            state.viewMode = state.viewMode === "card" ? "list" : "card";
+            state.isFlipped = false;
+            render();
+        }
+
+        // 卡片導覽
+        function nextCard() {
+            state.isFlipped = false;
+            state.currentIndex = (state.currentIndex + 1) % state.filteredWords.length;
+            render();
+        }
+
+        function prevCard() {
+            state.isFlipped = false;
+            state.currentIndex = (state.currentIndex - 1 + state.filteredWords.length) % state.filteredWords.length;
+            render();
+        }
+
+        function flipCard() {
+            state.isFlipped = !state.isFlipped;
+            render();
+        }
+
+        function resetProgress() {
+            state.currentIndex = 0;
+            state.isFlipped = false;
+            render();
+        }
+
+        const revealedIndices = new Set();
+        function toggleReveal(idx) {
+            if (revealedIndices.has(idx)) {
+                revealedIndices.delete(idx);
+            } else {
+                revealedIndices.add(idx);
+            }
+            render();
+        }
+
+        // 核心渲染函數
+        function render() {
+            const container = document.getElementById('content-area');
+            const modeText = document.getElementById('view-mode-text');
+            modeText.textContent = state.viewMode === "card" ? "列表" : "卡片";
+
+            if (state.filteredWords.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-pink-200">
+                        <p class="text-pink-300">找不到符合 "${state.searchTerm}" 的單字 (´•ω•\`)</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.viewMode === "card") {
+                const current = state.filteredWords[state.currentIndex];
+                container.innerHTML = `
+                    <div class="space-y-6 animate-in fade-in duration-500">
+                        <div class="perspective-1000 h-80 cursor-pointer group" onclick="flipCard()">
+                            <div class="relative w-full h-full duration-700 preserve-3d transition-transform ${state.isFlipped ? 'rotate-y-180' : ''}">
+                                <!-- Front -->
+                                <div class="absolute inset-0 backface-hidden bg-white border-2 border-pink-50 rounded-[2rem] shadow-lg flex flex-col items-center justify-center p-8 text-center group-hover:border-pink-200 transition-colors">
+                                    <span class="text-pink-300 font-bold mb-2 uppercase tracking-widest text-xs">Vocabulary</span>
+                                    <h2 class="text-5xl font-black text-pink-500 break-words w-full px-4">${current.word}</h2>
+                                    <p class="mt-4 px-4 py-1 bg-pink-50 rounded-full text-pink-400 text-sm font-semibold">(${current.pos})</p>
+                                    <div class="mt-8 flex gap-1 opacity-30">
+                                        <div class="w-2 h-2 rounded-full bg-pink-400"></div>
+                                        <div class="w-2 h-2 rounded-full bg-pink-400"></div>
+                                        <div class="w-2 h-2 rounded-full bg-pink-400"></div>
+                                    </div>
+                                </div>
+                                <!-- Back -->
+                                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-pink-400 to-rose-400 rounded-[2rem] shadow-lg flex flex-col items-center justify-center p-8 text-center text-white">
+                                    <span class="text-pink-100 font-bold mb-2 uppercase tracking-widest text-xs">Meaning</span>
+                                    <h2 class="text-4xl font-bold leading-tight drop-shadow-sm">${current.detail}</h2>
+                                    <p class="mt-8 text-pink-100/60 text-xs italic italic">點擊卡片翻回正面</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-pink-50 shadow-sm px-6">
+                            <button onclick="event.stopPropagation(); prevCard()" class="p-3 bg-pink-50 hover:bg-pink-100 rounded-full transition-all text-pink-500 hover:scale-110 active:scale-95">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <div class="text-center">
+                                <span class="text-sm font-bold text-pink-400 bg-pink-50/50 px-4 py-1 rounded-full">
+                                    ${state.currentIndex + 1} <span class="mx-1 text-pink-200">/</span> ${state.filteredWords.length}
+                                </span>
+                            </div>
+                            <button onclick="event.stopPropagation(); nextCard()" class="p-3 bg-pink-50 hover:bg-pink-100 rounded-full transition-all text-pink-500 hover:scale-110 active:scale-95">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+
+                        <button onclick="resetProgress()" class="w-full py-2 flex items-center justify-center gap-2 text-pink-300 hover:text-pink-500 font-medium transition-colors text-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            重新開始背誦
+                        </button>
+                    </div>
+                `;
+            } else {
+                let rows = state.filteredWords.map((item, idx) => {
+                    const isRevealed = revealedIndices.has(idx);
+                    return `
+                        <tr class="hover:bg-pink-50/30 group border-b border-pink-50 transition-colors">
+                            <td class="px-6 py-4 font-bold text-pink-500">${item.word}</td>
+                            <td class="px-6 py-4 text-pink-300 text-sm italic">(${item.pos})</td>
+                            <td class="px-6 py-4">
+                                <button onclick="toggleReveal(${idx})" class="px-4 py-1.5 rounded-full transition-all min-w-[120px] text-xs font-bold tracking-wide ${
+                                    isRevealed ? 'bg-pink-100 text-pink-600' : 'bg-pink-50 text-pink-100 select-none hover:text-pink-200'
+                                }">
+                                    ${isRevealed ? item.detail : "TAP TO SHOW"}
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-[2rem] shadow-md border border-pink-100 overflow-hidden no-scrollbar overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-pink-50/50">
+                                <tr>
+                                    <th class="px-6 py-5 text-xs font-bold uppercase tracking-wider text-pink-400">單字</th>
+                                    <th class="px-6 py-5 text-xs font-bold uppercase tracking-wider text-pink-400">詞性</th>
+                                    <th class="px-6 py-5 text-xs font-bold uppercase tracking-wider text-pink-400">中文釋義</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-pink-50">
+                                ${rows}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        // 啟動程式
+        window.onload = init;
+    </script>
+</body>
+</html>
