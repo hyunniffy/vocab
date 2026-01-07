@@ -887,6 +887,25 @@
             filteredWords: [...wordData]
         };
 
+        // --- Auto close timers ---
+        const revealedIndices = new Set();    // list mode: revealed meaning rows
+        let flipTimer = null;                 // card mode auto-flip-back
+        const revealTimers = new Map();       // list mode auto-hide (key: idx, value: timeoutId)
+
+        function clearFlipTimer() {
+            if (flipTimer) {
+                clearTimeout(flipTimer);
+                flipTimer = null;
+            }
+        }
+
+        function clearAllRevealTimers() {
+            for (const t of revealTimers.values()) clearTimeout(t);
+            revealTimers.clear();
+            revealedIndices.clear();
+        }
+
+
         // 初始化
         function init() {
             document.getElementById('total-count').textContent = `共計 ${wordData.length} 個單字`;
@@ -896,12 +915,16 @@
         // 搜尋處理
         function handleSearch(val) {
             state.searchTerm = val.toLowerCase();
-            state.filteredWords = wordData.filter(item => 
+            state.filteredWords = wordData.filter(item =>
                 item.word.toLowerCase().includes(state.searchTerm) ||
                 item.detail.includes(state.searchTerm)
             );
             state.currentIndex = 0;
             state.isFlipped = false;
+
+            clearFlipTimer();
+            clearAllRevealTimers();
+
             render();
         }
 
@@ -909,41 +932,71 @@
         function toggleViewMode() {
             state.viewMode = state.viewMode === "card" ? "list" : "card";
             state.isFlipped = false;
+            clearFlipTimer();
             render();
         }
 
         // 卡片導覽
         function nextCard() {
             state.isFlipped = false;
+            clearFlipTimer();
             state.currentIndex = (state.currentIndex + 1) % state.filteredWords.length;
             render();
         }
-
         function prevCard() {
             state.isFlipped = false;
+            clearFlipTimer();
             state.currentIndex = (state.currentIndex - 1 + state.filteredWords.length) % state.filteredWords.length;
             render();
         }
-
         function flipCard() {
             state.isFlipped = !state.isFlipped;
-            render();
-        }
 
+            // Reset any previous auto-close timer
+            clearFlipTimer();
+            render();
+
+            // Auto flip back after 3 seconds
+            if (state.isFlipped) {
+                flipTimer = setTimeout(() => {
+                    state.isFlipped = false;
+                    flipTimer = null;
+                    render();
+                }, 3000);
+            }
+        }
         function resetProgress() {
             state.currentIndex = 0;
             state.isFlipped = false;
+            clearFlipTimer();
             render();
         }
-
-        const revealedIndices = new Set();
         function toggleReveal(idx) {
+            // If there is a pending auto-hide timer for this row, cancel it first
+            if (revealTimers.has(idx)) {
+                clearTimeout(revealTimers.get(idx));
+                revealTimers.delete(idx);
+            }
+
+            // If already revealed, hide immediately
             if (revealedIndices.has(idx)) {
                 revealedIndices.delete(idx);
-            } else {
-                revealedIndices.add(idx);
+                render();
+                return;
             }
+
+            // Reveal now
+            revealedIndices.add(idx);
             render();
+
+            // Auto-hide after 3 seconds
+            const t = setTimeout(() => {
+                revealedIndices.delete(idx);
+                revealTimers.delete(idx);
+                render();
+            }, 3000);
+
+            revealTimers.set(idx, t);
         }
 
         // 核心渲染函數
@@ -982,7 +1035,7 @@
                                 <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-pink-400 to-rose-400 rounded-[2rem] shadow-lg flex flex-col items-center justify-center p-8 text-center text-white">
                                     <span class="text-pink-100 font-bold mb-2 uppercase tracking-widest text-xs">Meaning</span>
                                     <h2 class="text-4xl font-bold leading-tight drop-shadow-sm">${current.detail}</h2>
-                                    <p class="mt-8 text-pink-100/60 text-xs italic italic">點擊卡片翻回正面</p>
+                                    <p class="mt-8 text-pink-100/60 text-xs italic italic">點擊卡片翻回正面（或 3 秒後自動翻回）</p>
                                 </div>
                             </div>
                         </div>
